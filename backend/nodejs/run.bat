@@ -1,0 +1,1 @@
+..\..\node-portable\node-v22.22.3-win-x64\node.exe ..\..\node-portable\node-v22.22.3-win-x64\node_modules\npm\bin\npm-cli.js run de
