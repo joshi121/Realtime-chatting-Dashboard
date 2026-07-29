@@ -8,3 +8,5 @@ frontend/dist/
 frontend/build/
 *.log
 node-portable/
+backend/node-v22.15.0-win-x64/
+backend/node.zip
