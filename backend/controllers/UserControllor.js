@@ -7,9 +7,13 @@
     const generateToken_Cookie = (userId, res)=>{
         const secret = process.env.JWT_SECRET_KEY || process.env.JWT_SECRET || "supersecretkey12345";
         const token = jwt.sign({id: userId}, secret, {expiresIn : "1d"});
+        const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.FRONTEND_URL);
+
         res.cookie("token" , token, {
             httpOnly: true,
-            maxAge: 1 * 24 * 60 * 60 * 1000 // 1 day
+            maxAge: 1 * 24 * 60 * 60 * 1000, // 1 day
+            sameSite: isProduction ? "none" : "lax",
+            secure: isProduction ? true : false
         });
     };
 
@@ -110,9 +114,12 @@
                     message: "You are already logged out"
                 });
             }
+            const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.FRONTEND_URL);
             return res.status(200).cookie("token", "", { 
                     httpOnly: true,
-                    maxAge: 0
+                    maxAge: 0,
+                    sameSite: isProduction ? "none" : "lax",
+                    secure: isProduction ? true : false
                 }).json({
                     message: "User logged out successfully"
                 });
