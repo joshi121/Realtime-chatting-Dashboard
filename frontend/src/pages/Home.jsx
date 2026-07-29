@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getHighlights, toggleHighlight, getAllMessages, getAllLoggedin, getTodayMessages, sendMessage } from '../services/messageService.js';
 import { socket } from '../utils/socket';
-import AllChats from '../components/AllChats';
+import AllChats from '../components/Allchats';
 import Sidebar from '../components/Sidebar';
 import NewsSection from '../components/NewsSection';
 import BookmarksSection from '../components/BookmarksSection';
