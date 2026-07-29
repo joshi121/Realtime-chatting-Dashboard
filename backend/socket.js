@@ -5,20 +5,28 @@ import express from "express";
 const app = express();
 const server = http.createServer(app);
 
-const allowedOrigins = [
-    "http://localhost:5173",
-    "http://localhost:5174",
-    "http://localhost:5175",
-    process.env.FRONTEND_URL
-].filter(Boolean);
+const isAllowedOrigin = (origin) => {
+    if (!origin) return true;
+    const cleanOrigin = origin.replace(/\/$/, "");
+
+    if (/^http:\/\/localhost:(5173|5174|5175|3000)$/.test(cleanOrigin)) return true;
+    if (/\.vercel\.app$/.test(cleanOrigin)) return true;
+
+    if (process.env.FRONTEND_URL) {
+        const envOrigin = process.env.FRONTEND_URL.replace(/\/$/, "");
+        if (cleanOrigin === envOrigin) return true;
+    }
+
+    return false;
+};
 
 const io = new Server(server, {
     cors: {
         origin: function (origin, callback) {
-            if (!origin || allowedOrigins.includes(origin)) {
+            if (isAllowedOrigin(origin)) {
                 callback(null, true);
             } else {
-                callback(new Error('Not allowed by CORS'));
+                callback(null, false);
             }
         },
         credentials: true,

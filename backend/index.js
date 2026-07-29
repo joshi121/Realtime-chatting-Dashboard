@@ -15,23 +15,36 @@ import stockRoutes from "./routes/stockRoutes.js";
 import { fetchAndStoreNews } from "./controllers/newsControllor.js";
 import { startNewsSyncScheduler } from "./services/syncScheduler.js";
 
-const allowedOrigins = [
-    "http://localhost:5173",
-    "http://localhost:5174",
-    "http://localhost:5175",
-    process.env.FRONTEND_URL
-].filter(Boolean);
+const isAllowedOrigin = (origin) => {
+    if (!origin) return true;
+    const cleanOrigin = origin.replace(/\/$/, "");
+
+    // Allow local development
+    if (/^http:\/\/localhost:(5173|5174|5175|3000)$/.test(cleanOrigin)) return true;
+
+    // Allow any Vercel deployment URL (*.vercel.app)
+    if (/\.vercel\.app$/.test(cleanOrigin)) return true;
+
+    // Allow explicitly configured FRONTEND_URL
+    if (process.env.FRONTEND_URL) {
+        const envOrigin = process.env.FRONTEND_URL.replace(/\/$/, "");
+        if (cleanOrigin === envOrigin) return true;
+    }
+
+    return false;
+};
 
 app.use(cors({
     origin: function (origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (isAllowedOrigin(origin)) {
             callback(null, true);
         } else {
-            callback(new Error('Not allowed by CORS'));
+            callback(null, false);
         }
     },
     credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "x-sync-secret"]
 }));
 
 app.use(express.json());
