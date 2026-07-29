@@ -107,45 +107,33 @@ const Home = () => {
     socket.connect();
 
     socket.on('newMessage', (newMessage) => {
+      const currentHostId = parsedHost.id || parsedHost._id;
+      const rawSenderId = newMessage.senderId?._id || newMessage.senderId;
+      const rawReceiverId = newMessage.receiverId?._id || newMessage.receiverId;
+
+      const structuredSocketMessage = {
+        ...newMessage,
+        senderId: newMessage.senderId?.name ? newMessage.senderId : {
+          _id: rawSenderId,
+          name: rawSenderId === currentHostId ? (parsedHost.name || "You") : "User"
+        },
+        receiverId: newMessage.receiverId?.name ? newMessage.receiverId : {
+          _id: rawReceiverId,
+          name: rawReceiverId === currentHostId ? (parsedHost.name || "You") : "User"
+        }
+      };
+
       setConversations((prevConversations) => {
-        const currentHostId = parsedHost.id || parsedHost._id;
-        const rawSenderId = newMessage.senderId?._id || newMessage.senderId;
-        const rawReceiverId = newMessage.receiverId?._id || newMessage.receiverId;
-
-        const structuredSocketMessage = {
-          ...newMessage,
-          senderId: newMessage.senderId?.name ? newMessage.senderId : {
-            _id: rawSenderId,
-            name: rawSenderId === currentHostId ? (parsedHost.name || "You") : "User"
-          },
-          receiverId: newMessage.receiverId?.name ? newMessage.receiverId : {
-            _id: rawReceiverId,
-            name: rawReceiverId === currentHostId ? (parsedHost.name || "You") : "User"
-          }
-        };
-
+        const exists = prevConversations.some(m => String(m._id) === String(newMessage._id));
+        if (exists) return prevConversations;
         return [structuredSocketMessage, ...prevConversations];
       });
 
       const isToday = new Date(newMessage.createdAt).toDateString() === new Date().toDateString();
       if (isToday) {
         setTodaysMessages((prevTodays) => {
-          const currentHostId = parsedHost.id || parsedHost._id;
-          const rawSenderId = newMessage.senderId?._id || newMessage.senderId;
-          const rawReceiverId = newMessage.receiverId?._id || newMessage.receiverId;
-
-          const structuredSocketMessage = {
-            ...newMessage,
-            senderId: newMessage.senderId?.name ? newMessage.senderId : {
-              _id: rawSenderId,
-              name: rawSenderId === currentHostId ? (parsedHost.name || "You") : "User"
-            },
-            receiverId: newMessage.receiverId?.name ? newMessage.receiverId : {
-              _id: rawReceiverId,
-              name: rawReceiverId === currentHostId ? (parsedHost.name || "You") : "User"
-            }
-          };
-
+          const exists = prevTodays.some(m => String(m._id) === String(newMessage._id));
+          if (exists) return prevTodays;
           return [...prevTodays, structuredSocketMessage];
         });
       }

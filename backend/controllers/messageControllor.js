@@ -14,11 +14,16 @@ export const sendmessagecontrollor = async (req , res)=>{
             return res.status(400).json({ message: "Message content cannot be empty" });
         }
         const newMessage = await Message.create({ senderId, receiverId, message });
+
+        const populatedMessage = await Message.findById(newMessage._id)
+            .populate("senderId", "name email")
+            .populate("receiverId", "name email");
+
         const receiverSocketId = userSocketMap[req.params.id]; 
         if (receiverSocketId) {
-            io.to(receiverSocketId).emit("newMessage", newMessage);
+            io.to(receiverSocketId).emit("newMessage", populatedMessage);
         }
-        return res.status(201).json({ newMessage });
+        return res.status(201).json({ newMessage: populatedMessage });
     } catch (error) {
         console.error("Send message error:", error);
         return res.status(400).json({ message: "Internal server error" });
